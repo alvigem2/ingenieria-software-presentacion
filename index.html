@@ -1,0 +1,1047 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingeniería de Software - Introducción y Fundamentos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f0f1a;
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        .slide {
+            min-height: 100vh;
+            width: 100%;
+            display: none;
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 0.6s ease;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            position: relative;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f0f1a 50%, #1e293b 100%);
+        }
+
+        /* Animated particles background */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.4), transparent);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .nav-button {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #f8fafc;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-button:hover {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-button.prev { left: 2rem; }
+        .nav-button.next { right: 2rem; }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .dots-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #6366f1;
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        .icon-container {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        /* Cycle diagram styles */
+        .cycle-item {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .cycle-item:hover {
+            transform: scale(1.1);
+        }
+
+        .arrow-right {
+            width: 0;
+            height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            border-left: 20px solid rgba(99, 102, 241, 0.5);
+            margin: 0 1rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+        }
+
+        /* Pulse animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 2rem 1rem;
+            }
+            .nav-button.prev { left: 1rem; }
+            .nav-button.next { right: 1rem; }
+            .slide-counter { bottom: 1rem; right: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div id="particles-container" style="position: fixed; width: 100%; height: 100%; pointer-events: none; z-index: 0;">
+        <div class="particle" style="top: 10%; left: 10%; width: 100px; height: 100px; animation-delay: 0s;"></div>
+        <div class="particle" style="top: 60%; left: 80%; width: 150px; height: 150px; animation-delay: 2s;"></div>
+        <div class="particle" style="top: 80%; left: 20%; width: 80px; height: 80px; animation-delay: 4s;"></div>
+        <div class="particle" style="top: 30%; left: 70%; width: 120px; height: 120px; animation-delay: 1s;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <button class="nav-button prev" onclick="previousSlide()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+        </svg>
+    </button>
+    <button class="nav-button next" onclick="nextSlide()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6"/>
+        </svg>
+    </button>
+
+    <!-- Slide Counter -->
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">11</span>
+    </div>
+
+    <!-- Dots Indicator -->
+    <div class="dots-indicator" id="dots-container"></div>
+
+    <!-- DIAPOSITIVA 1 - PORTADA -->
+    <div class="slide active gradient-bg" id="slide-1">
+        <div class="flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center">
+            <div class="animate-in" style="animation-delay: 0.1s;">
+                <div class="inline-block mb-4">
+                    <span class="badge pulse">2026</span>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-bold mb-6 gradient-text">
+                    Ingeniería de Software
+                </h1>
+                <div class="h-1 w-32 mx-auto mb-6" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+                <h2 class="text-3xl md:text-4xl font-light mb-12 text-gray-300">
+                    Introducción y Fundamentos
+                </h2>
+            </div>
+            
+            <div class="animate-in" style="animation-delay: 0.3s;">
+                <div class="glass-card max-w-md mx-auto mt-12">
+                    <p class="text-xl font-semibold mb-2">Álvaro Raúl Vicente Lazarte</p>
+                    <p class="text-xl font-semibold mb-2">Ricki Calle Fernandez</p>
+                    <div class="h-px w-full bg-gradient-to-r from-transparent via-purple-500 to-transparent my-4"></div>
+                    <p class="text-sm text-gray-500">Materia: Ingeniería de Software</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 2 - ¿Qué es la Ingeniería de Software? -->
+    <div class="slide" id="slide-2">
+        <div class="flex flex-col w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">¿Qué es la Ingeniería de Software?</h2>
+            <div class="h-1 w-24 mx-auto mb-12" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card">
+                    <div class="icon-container">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <path d="M9 3v18"/>
+                            <path d="M3 9h18"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-center" style="color: #6366f1;">Definición</h3>
+                    <p class="text-gray-300 leading-relaxed text-sm">
+                        Según IEEE: "Aplicación de un enfoque <strong>sistemático, disciplinado y cuantificable</strong> al desarrollo, operación y mantenimiento del software."
+                    </p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="icon-container">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-center" style="color: #06b6d4;">Objetivos</h3>
+                    <ul class="text-gray-300 space-y-2 text-sm">
+                        <li>✓ Garantizar calidad</li>
+                        <li>✓ Optimizar eficiencia</li>
+                        <li>✓ Reducir costos</li>
+                        <li>✓ Lograr escalabilidad</li>
+                        <li>✓ Facilitar mantenimiento</li>
+                    </ul>
+                </div>
+
+                <div class="glass-card">
+                    <div class="icon-container">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                            <polyline points="2 17 12 22 22 17"/>
+                            <polyline points="2 12 12 17 22 12"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-center" style="color: #a78bfa;">Importancia</h3>
+                    <p class="text-gray-300 leading-relaxed text-sm">
+                        Es la <strong>base de la economía digital moderna</strong>. El software impulsa desde aplicaciones móviles hasta sistemas críticos de infraestructura global.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 3 - Concepto de Software -->
+    <div class="slide" id="slide-3">
+        <div class="flex flex-col w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">Concepto de Software</h2>
+            <div class="h-1 w-24 mx-auto mb-8" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="glass-card mb-8 max-w-3xl mx-auto">
+                <p class="text-xl text-gray-300 text-center leading-relaxed">
+                    <strong class="gradient-text">Software</strong> es el conjunto de programas, instrucciones, datos y procedimientos que permiten que una computadora realice tareas específicas.
+                </p>
+            </div>
+
+            <h3 class="text-3xl font-bold mb-6 text-center text-gray-300">Tipos de Software</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card text-center">
+                    <div class="icon-container">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <h4 class="text-2xl font-bold mb-4" style="color: #6366f1;">Software de Sistema</h4>
+                    <p class="text-gray-400 mb-4">Administra y controla el hardware</p>
+                    <div class="space-y-2 text-sm text-gray-300">
+                        <div class="badge">Sistemas Operativos</div>
+                        <div class="badge">Drivers</div>
+                        <div class="badge">Firmware</div>
+                        <div class="badge">Utilitarios</div>
+                    </div>
+                </div>
+
+                <div class="glass-card text-center">
+                    <div class="icon-container">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"/>
+                            <rect x="14" y="3" width="7" height="7"/>
+                            <rect x="14" y="14" width="7" height="7"/>
+                            <rect x="3" y="14" width="7" height="7"/>
+                        </svg>
+                    </div>
+                    <h4 class="text-2xl font-bold mb-4" style="color: #06b6d4;">Software de Aplicación</h4>
+                    <p class="text-gray-400 mb-4">Resuelve necesidades específicas del usuario</p>
+                    <div class="space-y-2 text-sm text-gray-300">
+                        <div class="badge">Aplicaciones Móviles</div>
+                        <div class="badge">ERP/CRM</div>
+                        <div class="badge">Navegadores</div>
+                        <div class="badge">Ofimática</div>
+                    </div>
+                </div>
+
+                <div class="glass-card text-center">
+                    <div class="icon-container">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                            <polyline points="16 18 22 12 16 6"/>
+                            <polyline points="8 6 2 12 8 18"/>
+                        </svg>
+                    </div>
+                    <h4 class="text-2xl font-bold mb-4" style="color: #a78bfa;">Software de Desarrollo</h4>
+                    <p class="text-gray-400 mb-4">Herramientas para crear software</p>
+                    <div class="space-y-2 text-sm text-gray-300">
+                        <div class="badge">IDEs</div>
+                        <div class="badge">Compiladores</div>
+                        <div class="badge">Depuradores</div>
+                        <div class="badge">Control de versiones</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 4 - Calidad del Software -->
+    <div class="slide" id="slide-4">
+        <div class="flex flex-col w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">Calidad del Software</h2>
+            <div class="h-1 w-24 mx-auto mb-8" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="glass-card mb-8 max-w-4xl mx-auto">
+                <p class="text-lg text-gray-300 text-center leading-relaxed">
+                    La <strong class="gradient-text">calidad del software</strong> se refiere al grado en que un sistema cumple con los requisitos especificados y las expectativas del usuario, garantizando su correcto funcionamiento.
+                </p>
+            </div>
+
+            <h3 class="text-3xl font-bold mb-6 text-center text-gray-300">Características Principales</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-3">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                        <h4 class="text-xl font-bold" style="color: #6366f1;">Funcionalidad</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">Cumple con las funciones y objetivos para los que fue diseñado.</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-3">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                        <h4 class="text-xl font-bold" style="color: #06b6d4;">Confiabilidad</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">Opera sin fallos bajo condiciones específicas y durante un tiempo determinado.</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-3">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 1v6m0 6v6m-9-9h6m6 0h6"/>
+                        </svg>
+                        <h4 class="text-xl font-bold" style="color: #a78bfa;">Usabilidad</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">Fácil de aprender, usar y comprender por los usuarios.</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-3">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        <h4 class="text-xl font-bold" style="color: #f59e0b;">Eficiencia</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">Optimiza el uso de recursos (tiempo, memoria, procesamiento).</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-3">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        <h4 class="text-xl font-bold" style="color: #10b981;">Mantenibilidad</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">Facilidad para modificar, corregir o mejorar el software.</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-3">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                            <rect x="5" y="11" width="14" height="10" rx="2"/>
+                            <circle cx="12" cy="16" r="1"/>
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                        </svg>
+                        <h4 class="text-xl font-bold" style="color: #ef4444;">Seguridad</h4>
+                    </div>
+                    <p class="text-gray-400 text-sm">Protege la información y previene accesos no autorizados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 5 - Ciclo de Vida del Software -->
+    <div class="slide" id="slide-5">
+        <div class="flex flex-col w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">Ciclo de Vida del Software</h2>
+            <div class="h-1 w-24 mx-auto mb-12" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="glass-card mb-12 max-w-4xl mx-auto">
+                <p class="text-lg text-gray-300 text-center leading-relaxed">
+                    Conjunto de <strong class="gradient-text">fases estructuradas</strong> que guían el desarrollo de software desde su concepción hasta su retiro.
+                </p>
+            </div>
+
+            <!-- Ciclo horizontal -->
+            <div class="flex flex-wrap items-center justify-center gap-4 max-w-5xl mx-auto">
+                <div class="glass-card cycle-item text-center" style="min-width: 140px;">
+                    <div class="text-3xl font-bold mb-2 gradient-text">1</div>
+                    <svg class="mx-auto mb-2" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="9" y1="15" x2="15" y2="15"/>
+                    </svg>
+                    <h4 class="text-sm font-bold">Análisis de<br>Requisitos</h4>
+                </div>
+
+                <div class="arrow-right"></div>
+
+                <div class="glass-card cycle-item text-center" style="min-width: 140px;">
+                    <div class="text-3xl font-bold mb-2 gradient-text">2</div>
+                    <svg class="mx-auto mb-2" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <path d="M3 9h18"/>
+                        <path d="M9 21V9"/>
+                    </svg>
+                    <h4 class="text-sm font-bold">Diseño</h4>
+                </div>
+
+                <div class="arrow-right"></div>
+
+                <div class="glass-card cycle-item text-center" style="min-width: 140px;">
+                    <div class="text-3xl font-bold mb-2 gradient-text">3</div>
+                    <svg class="mx-auto mb-2" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6"/>
+                        <polyline points="8 6 2 12 8 18"/>
+                    </svg>
+                    <h4 class="text-sm font-bold">Desarrollo</h4>
+                </div>
+
+                <div class="arrow-right"></div>
+
+                <div class="glass-card cycle-item text-center" style="min-width: 140px;">
+                    <div class="text-3xl font-bold mb-2 gradient-text">4</div>
+                    <svg class="mx-auto mb-2" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    <h4 class="text-sm font-bold">Pruebas</h4>
+                </div>
+
+                <div class="arrow-right"></div>
+
+                <div class="glass-card cycle-item text-center" style="min-width: 140px;">
+                    <div class="text-3xl font-bold mb-2 gradient-text">5</div>
+                    <svg class="mx-auto mb-2" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                    <h4 class="text-sm font-bold">Implementación</h4>
+                </div>
+
+                <div class="arrow-right"></div>
+
+                <div class="glass-card cycle-item text-center" style="min-width: 140px;">
+                    <div class="text-3xl font-bold mb-2 gradient-text">6</div>
+                    <svg class="mx-auto mb-2" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                    <h4 class="text-sm font-bold">Mantenimiento</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 6 - Evaluación Diagnóstica -->
+    <div class="slide" id="slide-6">
+        <div class="flex flex-col w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">Evaluación Diagnóstica del Software</h2>
+            <div class="h-1 w-24 mx-auto mb-8" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="glass-card mb-10 max-w-4xl mx-auto">
+                <p class="text-lg text-gray-300 text-center leading-relaxed">
+                    Consiste en <strong class="gradient-text">analizar el estado actual</strong> de un sistema o proyecto <strong>antes</strong> de iniciar su desarrollo o mejora, identificando oportunidades y riesgos.
+                </p>
+            </div>
+
+            <h3 class="text-3xl font-bold mb-6 text-center text-gray-300">¿Qué se analiza?</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <div class="glass-card">
+                    <div class="flex items-start gap-4">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" class="flex-shrink-0">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        <div>
+                            <h4 class="text-2xl font-bold mb-3" style="color: #6366f1;">Requisitos</h4>
+                            <p class="text-gray-400 text-sm">Identificación de necesidades funcionales y no funcionales. ¿Qué espera el usuario del sistema?</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-start gap-4">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" class="flex-shrink-0">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 1v6m0 6v6"/>
+                            <circle cx="12" cy="12" r="10"/>
+                        </svg>
+                        <div>
+                            <h4 class="text-2xl font-bold mb-3" style="color: #06b6d4;">Procesos Actuales</h4>
+                            <p class="text-gray-400 text-sm">Evaluación de workflows, metodologías y prácticas existentes en la organización.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-start gap-4">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" class="flex-shrink-0">
+                            <rect x="2" y="7" width="20" height="14" rx="2"/>
+                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                        </svg>
+                        <div>
+                            <h4 class="text-2xl font-bold mb-3" style="color: #a78bfa;">Infraestructura</h4>
+                            <p class="text-gray-400 text-sm">Análisis de hardware, software, redes y arquitectura tecnológica disponible.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-start gap-4">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" class="flex-shrink-0">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        <div>
+                            <h4 class="text-2xl font-bold mb-3" style="color: #ef4444;">Riesgos</h4>
+                            <p class="text-gray-400 text-sm">Identificación de amenazas técnicas, operativas, de seguridad y presupuestarias.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 7 - Modelos de Desarrollo -->
+    <div class="slide" id="slide-7">
+        <div class="flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center">
+            <h2 class="text-5xl font-bold mb-4 gradient-text">Modelos de Desarrollo de Software</h2>
+            <div class="h-1 w-24 mx-auto mb-12" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="glass-card max-w-4xl mb-10">
+                <div class="flex items-start gap-6">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" class="flex-shrink-0">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    <div class="text-left">
+                        <h3 class="text-3xl font-bold mb-4 gradient-text">¿Qué son?</h3>
+                        <p class="text-lg text-gray-300 leading-relaxed">
+                            Son <strong>marcos de trabajo estructurados</strong> que definen el proceso, las fases y las actividades necesarias para desarrollar software de manera organizada y sistemática.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card max-w-4xl">
+                <div class="flex items-start gap-6">
+                    <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" class="flex-shrink-0">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <div class="text-left">
+                        <h3 class="text-3xl font-bold mb-4 gradient-text">¿Por qué se utilizan?</h3>
+                        <ul class="text-lg text-gray-300 leading-relaxed space-y-2 text-left">
+                            <li>✓ <strong>Estandarizar</strong> el proceso de desarrollo</li>
+                            <li>✓ <strong>Planificar</strong> mejor recursos y tiempos</li>
+                            <li>✓ <strong>Controlar</strong> la calidad en cada fase</li>
+                            <li>✓ <strong>Reducir</strong> riesgos y errores costosos</li>
+                            <li>✓ <strong>Facilitar</strong> la comunicación entre equipos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 8 - Principales Modelos -->
+    <div class="slide" id="slide-8">
+        <div class="flex flex-col w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">Principales Modelos de Desarrollo</h2>
+            <div class="h-1 w-24 mx-auto mb-10" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2">
+                            <path d="M12 2v20"/>
+                            <path d="M6 8l6 6 6-6"/>
+                            <path d="M6 14l6 6 6-6"/>
+                        </svg>
+                        <h3 class="text-2xl font-bold" style="color: #6366f1;">Modelo Cascada</h3>
+                    </div>
+                    <p class="text-gray-400 mb-3 text-sm leading-relaxed">
+                        Enfoque <strong>secuencial y lineal</strong>. Cada fase debe completarse antes de iniciar la siguiente. Requiere documentación exhaustiva en cada etapa.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge">Requisitos</span>
+                        <span class="badge">Diseño</span>
+                        <span class="badge">Implementación</span>
+                        <span class="badge">Verificación</span>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+                            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                        </svg>
+                        <h3 class="text-2xl font-bold" style="color: #06b6d4;">Modelo Incremental</h3>
+                    </div>
+                    <p class="text-gray-400 mb-3 text-sm leading-relaxed">
+                        El software se desarrolla en <strong>entregas parciales</strong> (incrementos). Cada incremento añade funcionalidad al sistema. Permite feedback temprano del usuario.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge">Iterativo</span>
+                        <span class="badge">Entregas Parciales</span>
+                        <span class="badge">Feedback Continuo</span>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="6"/>
+                            <circle cx="12" cy="12" r="2"/>
+                        </svg>
+                        <h3 class="text-2xl font-bold" style="color: #a78bfa;">Modelo Espiral</h3>
+                    </div>
+                    <p class="text-gray-400 mb-3 text-sm leading-relaxed">
+                        Combina iteración con énfasis en <strong>gestión de riesgos</strong>. Cada ciclo pasa por: planificación, análisis de riesgos, desarrollo y evaluación. Ideal para proyectos grandes y complejos.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge">Gestión de Riesgos</span>
+                        <span class="badge">Ciclos Iterativos</span>
+                        <span class="badge">Prototipos</span>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        <h3 class="text-2xl font-bold" style="color: #10b981;">Metodologías Ágiles</h3>
+                    </div>
+                    <p class="text-gray-400 mb-3 text-sm leading-relaxed">
+                        Enfoque <strong>flexible y colaborativo</strong>. Desarrollo en sprints cortos, entregas continuas, adaptación al cambio. Ejemplos: Scrum, Kanban, XP. Prioriza software funcional sobre documentación.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge">Scrum</span>
+                        <span class="badge">Kanban</span>
+                        <span class="badge">Sprints</span>
+                        <span class="badge">Colaboración</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 9 - Ejemplos de Sistemas Reales -->
+    <div class="slide" id="slide-9">
+        <div class="flex flex-col w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">Ejemplos de Sistemas Reales</h2>
+            <div class="h-1 w-24 mx-auto mb-10" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card text-center">
+                    <div class="icon-container mb-6">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                            <line x1="1" y1="10" x2="23" y2="10"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4" style="color: #6366f1;">Sistema Bancario</h3>
+                    <p class="text-gray-400 mb-4 text-sm leading-relaxed">
+                        Gestión de cuentas, transacciones, transferencias, préstamos y pagos. Requiere <strong>alta seguridad</strong>, disponibilidad 24/7 y cumplimiento normativo.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="badge">Seguridad Crítica</div>
+                        <div class="badge">Alta Disponibilidad</div>
+                        <div class="badge">Transacciones ACID</div>
+                        <div class="badge">Cifrado</div>
+                    </div>
+                </div>
+
+                <div class="glass-card text-center">
+                    <div class="icon-container mb-6">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4" style="color: #06b6d4;">E-Commerce</h3>
+                    <p class="text-gray-400 mb-4 text-sm leading-relaxed">
+                        Plataforma de comercio electrónico con catálogo de productos, carrito de compras, pasarelas de pago, gestión de inventario y logística.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="badge">Catálogo Dinámico</div>
+                        <div class="badge">Pagos Online</div>
+                        <div class="badge">Inventario</div>
+                        <div class="badge">Tracking</div>
+                    </div>
+                </div>
+
+                <div class="glass-card text-center">
+                    <div class="icon-container mb-6">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4" style="color: #10b981;">Sistema Hospitalario</h3>
+                    <p class="text-gray-400 mb-4 text-sm leading-relaxed">
+                        Gestión de historiales médicos electrónicos, citas, recetas, farmacia, facturación y recursos hospitalarios. Datos sensibles y críticos.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="badge">Historiales Clínicos</div>
+                        <div class="badge">Gestión de Citas</div>
+                        <div class="badge">HIPAA Compliance</div>
+                        <div class="badge">Interoperabilidad</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card mt-8 max-w-4xl mx-auto">
+                <p class="text-center text-gray-300 leading-relaxed">
+                    <strong class="gradient-text">Todos estos sistemas</strong> requieren ingeniería de software rigurosa, cumplimiento de estándares, seguridad robusta y mantenimiento continuo para garantizar su correcto funcionamiento.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 10 - Conclusión -->
+    <div class="slide" id="slide-10">
+        <div class="flex flex-col items-center justify-center w-full max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold mb-4 gradient-text text-center">Conclusión</h2>
+            <div class="h-1 w-24 mx-auto mb-12" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl">
+                <div class="glass-card flex items-start gap-4">
+                    <div class="text-3xl">📚</div>
+                    <div>
+                        <h4 class="text-xl font-bold mb-2 gradient-text">Disciplina Fundamental</h4>
+                        <p class="text-gray-400 text-sm">La Ingeniería de Software es una disciplina esencial en el mundo digital moderno.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card flex items-start gap-4">
+                    <div class="text-3xl">🎯</div>
+                    <div>
+                        <h4 class="text-xl font-bold mb-2 gradient-text">Enfoque Sistemático</h4>
+                        <p class="text-gray-400 text-sm">Aplica métodos estructurados para garantizar software de calidad.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card flex items-start gap-4">
+                    <div class="text-3xl">🔄</div>
+                    <div>
+                        <h4 class="text-xl font-bold mb-2 gradient-text">Ciclo de Vida</h4>
+                        <p class="text-gray-400 text-sm">El software pasa por fases definidas desde su concepción hasta el mantenimiento.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card flex items-start gap-4">
+                    <div class="text-3xl">⚡</div>
+                    <div>
+                        <h4 class="text-xl font-bold mb-2 gradient-text">Modelos Diversos</h4>
+                        <p class="text-gray-400 text-sm">Existen múltiples modelos de desarrollo adaptables a diferentes contextos.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card flex items-start gap-4">
+                    <div class="text-3xl">✅</div>
+                    <div>
+                        <h4 class="text-xl font-bold mb-2 gradient-text">Calidad Prioritaria</h4>
+                        <p class="text-gray-400 text-sm">La calidad abarca funcionalidad, confiabilidad, usabilidad y seguridad.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card flex items-start gap-4">
+                    <div class="text-3xl">🚀</div>
+                    <div>
+                        <h4 class="text-xl font-bold mb-2 gradient-text">Impacto Real</h4>
+                        <p class="text-gray-400 text-sm">El software impulsa sistemas críticos en bancos, hospitales, comercio y más.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card mt-10 max-w-4xl text-center">
+                <p class="text-2xl font-light text-gray-300 leading-relaxed">
+                    <span class="gradient-text font-bold">"La ingeniería de software no solo construye código,</span><br>
+                    <span class="text-gray-400">construye soluciones que transforman el mundo."</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAPOSITIVA 11 - Preguntas -->
+    <div class="slide gradient-bg" id="slide-11">
+        <div class="flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center">
+            <div class="animate-in" style="animation-delay: 0.2s;">
+                <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="url(#gradient1)" stroke-width="2" class="mx-auto mb-8 pulse">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    <defs>
+                        <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1 class="text-7xl md:text-9xl font-bold mb-8 gradient-text">
+                    ¿Preguntas?
+                </h1>
+                <div class="h-1 w-32 mx-auto mb-8" style="background: linear-gradient(90deg, #6366f1, #06b6d4);"></div>
+            </div>
+
+            <div class="glass-card max-w-md mx-auto animate-in" style="animation-delay: 0.4s;">
+                <p class="text-2xl font-semibold mb-2">Álvaro Vicente</p>
+                <p class="text-lg text-gray-400 mb-4">Ingeniería en Sistemas</p>
+                <div class="h-px w-full bg-gradient-to-r from-transparent via-purple-500 to-transparent my-4"></div>
+                <p class="text-sm text-gray-500">Ingeniería de Software</p>
+                <p class="text-sm text-gray-500 mt-2">📧 Disponible para consultas</p>
+            </div>
+
+            <div class="mt-10 animate-in" style="animation-delay: 0.6s;">
+                <p class="text-lg text-gray-400">
+                    Gracias por su atención
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 11;
+
+        // Initialize dots
+        const dotsContainer = document.getElementById('dots-container');
+        for (let i = 1; i <= totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot' + (i === 1 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function updateSlide() {
+            // Hide all slides
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Show current slide
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+
+            // Update counter
+            document.getElementById('current-slide').textContent = currentSlide;
+
+            // Update dots
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === currentSlide);
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(slideNumber) {
+            if (slideNumber >= 1 && slideNumber <= totalSlides) {
+                currentSlide = slideNumber;
+                updateSlide();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            } else if (e.key === 'Escape' || e.key === 'Home') {
+                e.preventDefault();
+                goToSlide(1);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                goToSlide(totalSlides);
+            }
+        });
+
+        // Touch support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousSlide();
+            }
+        }
+
+        // Prevent scrolling with arrow keys
+        window.addEventListener('keydown', (e) => {
+            if(['ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
